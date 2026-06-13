@@ -74,8 +74,7 @@ python extract.py \
 # Evaluate
 python evaluate/performance.py \
   --gold data/bc8_test.json \
-  --pred results/<run>.json \
-  --eval_rt
+  --pred results/<run>.json
 ```
 
 ## Citation
