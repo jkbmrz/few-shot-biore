@@ -35,6 +35,8 @@ PairKey = tuple[str, RelationEdge]
 RelationKey = tuple[str, str, RelationEdge]
 EvaluationKey = PairKey | RelationKey
 
+from qualitative import print_error_examples
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -64,6 +66,13 @@ def parse_args() -> argparse.Namespace:
         dest="eval_rt",
         action="store_true",
         help="Also evaluate relation types.",
+    )
+    parser.add_argument(
+        "--list_errors",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Show N example documents with errors for qualitative analysis.",
     )
     return parser.parse_args()
 
@@ -263,8 +272,11 @@ def main() -> None:
         raise SystemExit(f"Gold file not found: {args.gold}")
     if not args.pred.is_file():
         raise SystemExit(f"Prediction file not found: {args.pred}")
+    if args.list_errors is not None and args.list_errors < 0:
+        raise SystemExit(f"--list_errors must be >= 0, got: {args.list_errors}")
 
-    gold_documents = normalize_documents(load_json(args.gold))
+    gold_payload = load_json(args.gold)
+    gold_documents = normalize_documents(gold_payload)
     pred_payload = load_json(args.pred)
     pred_documents = normalize_documents(pred_payload)
 
@@ -278,8 +290,6 @@ def main() -> None:
         ignore_classes=args.ignore_classes,
         eval_rt=args.eval_rt,
     )
-
-    # breakpoint()
 
     print_report(
         args.gold,
@@ -297,6 +307,14 @@ def main() -> None:
     print(f"  Input tokens:      {stats['prompt_tokens']:,}")
     print(f"  Output tokens:     {stats['completion_tokens']:,}")
     print(f"  Total tokens:      {stats['total_tokens']:,}")
+
+    if args.list_errors is not None:
+        print_error_examples(
+            gold_set,
+            pred_set,
+            gold_payload=gold_payload,
+            n=args.list_errors,
+        )
 
 
 if __name__ == "__main__":

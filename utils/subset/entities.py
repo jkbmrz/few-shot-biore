@@ -11,10 +11,9 @@ def k_entity_subsets(entity_ids, k):
     ids = list(entity_ids)
     n = len(ids)
 
-    if n == 0:
+    if n <= 1:
+        # No pairs possible → no relations.
         return []
-    if n == 1:
-        raise ValueError("n cannot be 1.")
     if k < 2:
         raise ValueError("k must be at least 2.")
     if k > n:
